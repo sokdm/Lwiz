@@ -1,0 +1,6 @@
+MONGO_URI=mongodb+srv://liwzuser:rpEDHDImKrmfpLDK@cluster0.r0erkoj.mongodb.net/liwz?retryWrites=true&w=majority
+
+ADMIN_EMAIL=wsdmpresh@gmail.com
+ADMIN_PASSWORD=Wisdomfx22a
+
+PORT=5001
