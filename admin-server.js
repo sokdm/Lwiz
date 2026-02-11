@@ -1,30 +1,15 @@
-require("dotenv").config();
-console.log("Using mongoose from:", require.resolve("mongoose"));
+module.exports = function (app, server, mongoose) {
 
-const express = require("express");
-const mongoose = require("mongoose");
 const session = require("express-session");
-const http = require("http");
 const { Server } = require("socket.io");
-
-/* ✅ CORRECT MODEL IMPORT */
 const User = require("./models/User");
 
-const app = express();
-const server = http.createServer(app);
 const io = new Server(server);
 
-/* ================= MONGOOSE SETTINGS ================= */
+/* ================= SOCKET ================= */
 
-mongoose.set("strictQuery", false);
-mongoose.set("bufferCommands", false);
-
-mongoose.connection.on("connected", () => {
-  console.log("📦 Mongoose readyState:", mongoose.connection.readyState);
-});
-
-mongoose.connection.on("error", (err) => {
-  console.error("MongoDB Error:", err);
+io.on("connection", () => {
+  console.log("Admin Connected");
 });
 
 /* ================= MIDDLEWARE ================= */
@@ -53,12 +38,6 @@ function requireAdmin(req, res, next) {
   if (!req.session.admin) return res.redirect("/admin-login");
   next();
 }
-
-/* ================= SOCKET ================= */
-
-io.on("connection", () => {
-  console.log("Admin Connected");
-});
 
 /* ================= LOGIN ================= */
 
@@ -130,6 +109,7 @@ app.post("/admin-login", (req, res) => {
 
 app.get("/admin-dashboard", requireAdmin, async (req, res) => {
   try {
+
     if (mongoose.connection.readyState !== 1) {
       return res.send("Database not ready. Please refresh.");
     }
@@ -245,27 +225,4 @@ app.get("/admin-logout", (req, res) => {
   });
 });
 
-/* ================= START SERVER ================= */
-
-async function startServer() {
-  try {
-    const PORT = process.env.PORT || 5001;
-
-    await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 10000,
-      socketTimeoutMS: 45000
-    });
-
-    console.log("✅ Admin Connected To lwiz Database");
-
-    server.listen(PORT, () => {
-      console.log("🚀 Admin running on port " + PORT);
-    });
-
-  } catch (err) {
-    console.error("❌ DB Connection Error:", err);
-    process.exit(1);
-  }
-}
-
-startServer();
+};

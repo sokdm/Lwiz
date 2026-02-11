@@ -3,6 +3,9 @@
  ******************************/
 require("dotenv").config();
 
+// ✅ Load admin setup (DO NOT remove)
+const adminSetup = require("./admin-server");
+
 const express = require("express");
 const mongoose = require("mongoose");
 const http = require("http");
@@ -20,6 +23,7 @@ const Message = require("./models/Message");
 const app = express();
 const server = http.createServer(app);
 
+// ✅ Socket setup
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -27,6 +31,7 @@ const io = new Server(server, {
   }
 });
 
+// ✅ Engine error handler
 io.engine.on("connection_error", (err) => {
   console.log("❌ Engine connection error");
   console.log(err.code);
@@ -1579,6 +1584,9 @@ app.post("/report/:id", requireLogin, async (req, res) => {
 });
 
 /* ================= SERVER ================= */
-server.listen(3000, () => {
-  console.log("🔥 Liwz running on http://localhost:3000");
+
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+  console.log(`🔥 Liwz running on port ${PORT}`);
 });
