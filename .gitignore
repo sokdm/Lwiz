@@ -4,3 +4,8 @@ uploads
 node_modules/
 uploads/
 .env
+.env
+lwiz-admin/.envm
+node_modules/
+.env
+uploads/
